@@ -1,0 +1,20 @@
+# Delphi - arquivos gerados na compilacao
+*.dcu
+*.exe
+*.identcache
+*.local
+*.dsk
+*.stat
+*.map
+*.tds
+*.rsm
+*.drc
+*.bpl
+__history/
+__recovery/
+Win32/
+Win64/
+
+# Fotos de teste
+fotos_marcas/
+fotos_produtos/
