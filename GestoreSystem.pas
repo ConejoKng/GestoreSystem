@@ -13,7 +13,7 @@ type
     MainMenu1: TMainMenu;
     Sistema1: TMenuItem;
     Sair1: TMenuItem;
-    rocardeUsurio1: TMenuItem;
+    EstoqueForm: TMenuItem;
     Registros1: TMenuItem;
     RegistrarVenda1: TMenuItem;
     RegistrarEntrada1: TMenuItem;
@@ -22,9 +22,10 @@ type
     Estoque1: TMenuItem;
     Registrarmarca1: TMenuItem;
     Marca1: TMenuItem;
+    rocardeusurio2: TMenuItem;
     procedure SpeedButton3Click(Sender: TObject);
     procedure Sair1Click(Sender: TObject);
-    procedure Estoque1Click(Sender: TObject);
+    procedure EstoqueFormClick(Sender: TObject);
   private
     { Private declarations }
   public
@@ -40,7 +41,8 @@ implementation
 
 uses UnitViewEstoque;
 
-procedure TForm2.Estoque1Click(Sender: TObject);
+// Visualizar Estoque
+procedure TForm2.EstoqueFormClick(Sender: TObject);
 begin
   if not Assigned(Form3) then
   begin

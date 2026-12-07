@@ -8114,8 +8114,12 @@ object Form2: TForm2
         Caption = 'Sair'
         OnClick = Sair1Click
       end
-      object rocardeUsurio1: TMenuItem
-        Caption = 'Trocar de Usu'#225'rio'
+      object EstoqueForm: TMenuItem
+        Caption = 'Estoque'
+        OnClick = EstoqueFormClick
+      end
+      object rocardeusurio2: TMenuItem
+        Caption = 'Trocar de usu'#225'rio'
       end
     end
     object Registros1: TMenuItem
@@ -8137,7 +8141,6 @@ object Form2: TForm2
       end
       object Estoque1: TMenuItem
         Caption = 'Estoque'
-        OnClick = Estoque1Click
       end
       object Marca1: TMenuItem
         Caption = 'Marca'

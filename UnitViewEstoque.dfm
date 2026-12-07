@@ -41,7 +41,6 @@ object Form3: TForm3
     Height = 57
     Align = alTop
     TabOrder = 0
-    ExplicitLeft = 1
     object SpeedButton1: TSpeedButton
       Left = 885
       Top = 1
@@ -494,7 +493,7 @@ object Form3: TForm3
   end
   object GroupBox1: TGroupBox
     Left = 602
-    Top = 63
+    Top = 62
     Width = 319
     Height = 458
     Caption = 'Produto Selecionado:'
@@ -593,15 +592,6 @@ object Form3: TForm3
       ReadOnly = True
       TabOrder = 1
     end
-    object txtMarca: TEdit
-      Left = 62
-      Top = 81
-      Width = 243
-      Height = 23
-      CharCase = ecUpperCase
-      ReadOnly = True
-      TabOrder = 2
-    end
     object txtValor: TEdit
       Left = 62
       Top = 110
@@ -609,7 +599,7 @@ object Form3: TForm3
       Height = 23
       CharCase = ecUpperCase
       ReadOnly = True
-      TabOrder = 3
+      TabOrder = 2
     end
     object txtNf: TEdit
       Left = 62
@@ -618,7 +608,7 @@ object Form3: TForm3
       Height = 23
       CharCase = ecUpperCase
       ReadOnly = True
-      TabOrder = 4
+      TabOrder = 3
     end
     object BntEditar: TButton
       Left = 230
@@ -626,8 +616,9 @@ object Form3: TForm3
       Width = 75
       Height = 25
       Caption = 'Editar'
-      TabOrder = 5
+      TabOrder = 4
       Visible = False
+      OnClick = BntEditarClick
     end
     object txtEstoque: TEdit
       Left = 222
@@ -636,7 +627,7 @@ object Form3: TForm3
       Height = 23
       CharCase = ecUpperCase
       ReadOnly = True
-      TabOrder = 6
+      TabOrder = 5
     end
     object bntLimparSelecao: TButton
       Left = 64
@@ -644,9 +635,26 @@ object Form3: TForm3
       Width = 75
       Height = 25
       Caption = 'Limpar'
-      TabOrder = 7
+      TabOrder = 6
       Visible = False
       OnClick = bntLimparSelecaoClick
+    end
+    object comboMarca: TComboBox
+      Left = 62
+      Top = 81
+      Width = 243
+      Height = 23
+      TabOrder = 7
+    end
+    object bntCacelarEdit: TButton
+      Left = 64
+      Top = 425
+      Width = 75
+      Height = 25
+      Caption = 'Cancelar'
+      TabOrder = 8
+      Visible = False
+      OnClick = bntCacelarEditClick
     end
   end
   object tdEstoque: TFDQuery

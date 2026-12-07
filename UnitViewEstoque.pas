@@ -45,7 +45,6 @@ type
     Label14: TLabel;
     txtID: TEdit;
     txtNome: TEdit;
-    txtMarca: TEdit;
     txtValor: TEdit;
     txtNf: TEdit;
     Label15: TLabel;
@@ -54,12 +53,16 @@ type
     tdEstoqueFT: TFDQuery;
     txtEstoque: TEdit;
     bntLimparSelecao: TButton;
+    comboMarca: TComboBox;
+    bntCacelarEdit: TButton;
     procedure SpeedButton1Click(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure bntBuscarClick(Sender: TObject);
     procedure bntLimparClick(Sender: TObject);
     procedure DBGrid1CellClick(Column: TColumn);
     procedure bntLimparSelecaoClick(Sender: TObject);
+    procedure BntEditarClick(Sender: TObject);
+    procedure bntCacelarEditClick(Sender: TObject);
   private
     { Private declarations }
   public
@@ -70,12 +73,65 @@ var
   Form3: TForm3;
   sqlBase: string;
   fotoStream: TStream;
+  nomeOld: string;
+  marcaOld: string;
+  valorOld: Double;
+  nfOld: string;
 
 implementation
 
 {$R *.dfm}
 
 uses DM;
+
+procedure TForm3.bntCacelarEditClick(Sender: TObject);
+begin
+  // nao sumir ao salvar
+end;
+
+procedure TForm3.BntEditarClick(Sender: TObject);
+var
+  qMarca: TFDQuery;
+  I: Integer;
+begin
+  bntCacelarEdit.Visible := True;
+  bntLimparSelecao.Visible := False;
+  comboMarca.Items.Clear;
+  nomeOld := txtNome.Text;
+  valorOld := StrToFloat(txtValor.Text);
+
+  txtNome.ReadOnly := False;
+  txtValor.ReadOnly := False;
+
+  qMarca := TFDQuery.Create(nil);
+  try
+    qMarca.Connection := DataModule1.Conexao;
+    qMarca.Connection.Connected := True;
+    qMarca.Close;
+
+    qMarca.SQL.Add('SELECT * FROM MARCA WHERE ID = :ID');
+    qMarca.ParamByName('ID').AsInteger := tdEstoque.FieldByName('id_marca').AsInteger;
+    qMarca.Open;
+
+    comboMarca.Items.Add(qMarca.FieldByName('NOME').AsString);
+    comboMarca.ItemIndex := 0;
+
+    qMarca.SQL.Clear;
+    qMarca.SQL.Add('SELECT NOME FROM MARCA WHERE ID <> :ID');
+    qMarca.ParamByName('ID').AsInteger := tdEstoque.FieldByName('id_marca').AsInteger;
+    qMarca.Open;
+
+    while not qMarca.Eof do
+    begin
+      comboMarca.Items.Add(qMarca.FieldByName('NOME').AsString);
+      qMarca.Next;
+    end;
+  except
+  on E: Exception do
+    ShowMessage('Error: ' + E.Message);
+  end;
+
+end;
 
 procedure TForm3.bntLimparClick(Sender: TObject);
 begin
@@ -100,7 +156,6 @@ begin
   txtNome.Text := '';
   txtId.Text := '';
   txtEstoque.Text := '';
-  txtMarca.Text := '';
   txtValor.Text := '';
   txtNf.Text := '';
   foto.Picture.Assign(nil);
@@ -109,13 +164,14 @@ begin
 end;
 
 procedure TForm3.DBGrid1CellClick(Column: TColumn);
+var
+  qMarca: TFDQuery;
 begin
   bntLimparSelecao.Visible := True;
   BntEditar.Visible := True;
   txtNome.Text := tdEstoque.FieldByName('NOME').AsString;
   txtId.Text := IntToStr(tdEstoque.FieldByName('ID').AsInteger);
   txtEstoque.Text := IntToStr(tdEstoque.FieldByName('ESTOQUE').AsInteger);
-  txtMarca.Text := tdEstoque.FieldByName('MARCA').AsString;
   txtValor.Text := FloatToStr(tdEstoque.FieldByName('VALOR').AsFloat);
   txtNf.Text := tdEstoque.FieldByName('NOTA_FISCAL').AsString;
 
@@ -135,12 +191,31 @@ begin
   on E: Exception do
     ShowMessage('error:' + e.Message);
   end;
+
+  qMarca := TFDQuery.Create(nil);
+  comboMarca.Items.Clear;
+  try
+    qMarca.Connection := DataModule1.Conexao;
+    qMarca.Connection.Connected := True;
+    qMarca.Close;
+
+    qMarca.SQL.Add('SELECT * FROM MARCA WHERE ID = :ID');
+    qMarca.ParamByName('ID').AsInteger := tdEstoque.FieldByName('id_marca').AsInteger;
+    qMarca.Open;
+
+    comboMarca.Items.Add(qMarca.FieldByName('NOME').AsString);
+    comboMarca.ItemIndex := 0;
+  except
+  on E: Exception do
+    ShowMessage('Error: ' + E.Message);
+  end;
+
 end;
 
 procedure TForm3.FormCreate(Sender: TObject);
 begin
-  sqlBase :=           'SELECT e.ID, e.NOME, e.ESTOQUE, e.VALOR, e.COMISSAO, e.NOTA_FISCAL, m.NOME AS marca FROM ESTOQUE e ';
-  sqlbase := sqlBase + 'INNER JOIN marca m ON m.id = e.id_marca                                                            ';
+  sqlBase :=           'SELECT e.ID, e.NOME, e.ESTOQUE, e.VALOR, e.COMISSAO, e.NOTA_FISCAL, e.id_marca, m.NOME AS marca FROM ESTOQUE e ';
+  sqlbase := sqlBase + 'INNER JOIN marca m ON m.id = e.id_marca                                                                        ';
 
   tdEstoque.Close;
   tdEstoque.SQL.Clear;
@@ -148,6 +223,8 @@ begin
   tdEstoque.Open;
 
   contadorEstoque.Caption := IntToStr(tdEstoque.RecordCount);
+
+  comboMarca.ItemIndex := 0;
 end;
 
 procedure TForm3.bntBuscarClick(Sender: TObject);
