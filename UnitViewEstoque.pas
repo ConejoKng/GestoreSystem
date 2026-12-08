@@ -77,7 +77,8 @@ var
   marcaOld: string;
   valorOld: Double;
   nfOld: string;
-
+  qMarca: TFDQuery;
+  primeira_marca: string;
 implementation
 
 {$R *.dfm}
@@ -90,32 +91,19 @@ begin
 end;
 
 procedure TForm3.BntEditarClick(Sender: TObject);
-var
-  qMarca: TFDQuery;
-  I: Integer;
 begin
   bntCacelarEdit.Visible := True;
   bntLimparSelecao.Visible := False;
-  comboMarca.Items.Clear;
   nomeOld := txtNome.Text;
   valorOld := StrToFloat(txtValor.Text);
-
+  primeira_marca := comboMarca.Items[0];
+  comboMarca.Items.Clear;
+  comboMarca.Items.Add(primeira_marca);
   txtNome.ReadOnly := False;
   txtValor.ReadOnly := False;
 
-  qMarca := TFDQuery.Create(nil);
   try
-    qMarca.Connection := DataModule1.Conexao;
-    qMarca.Connection.Connected := True;
     qMarca.Close;
-
-    qMarca.SQL.Add('SELECT * FROM MARCA WHERE ID = :ID');
-    qMarca.ParamByName('ID').AsInteger := tdEstoque.FieldByName('id_marca').AsInteger;
-    qMarca.Open;
-
-    comboMarca.Items.Add(qMarca.FieldByName('NOME').AsString);
-    comboMarca.ItemIndex := 0;
-
     qMarca.SQL.Clear;
     qMarca.SQL.Add('SELECT NOME FROM MARCA WHERE ID <> :ID');
     qMarca.ParamByName('ID').AsInteger := tdEstoque.FieldByName('id_marca').AsInteger;
@@ -164,9 +152,8 @@ begin
 end;
 
 procedure TForm3.DBGrid1CellClick(Column: TColumn);
-var
-  qMarca: TFDQuery;
 begin
+  primeira_marca := '';
   bntLimparSelecao.Visible := True;
   BntEditar.Visible := True;
   txtNome.Text := tdEstoque.FieldByName('NOME').AsString;
@@ -192,13 +179,10 @@ begin
     ShowMessage('error:' + e.Message);
   end;
 
-  qMarca := TFDQuery.Create(nil);
   comboMarca.Items.Clear;
+  qMarca.Close;
+  qMarca.SQL.Clear;
   try
-    qMarca.Connection := DataModule1.Conexao;
-    qMarca.Connection.Connected := True;
-    qMarca.Close;
-
     qMarca.SQL.Add('SELECT * FROM MARCA WHERE ID = :ID');
     qMarca.ParamByName('ID').AsInteger := tdEstoque.FieldByName('id_marca').AsInteger;
     qMarca.Open;
@@ -214,6 +198,11 @@ end;
 
 procedure TForm3.FormCreate(Sender: TObject);
 begin
+  qMarca := TFDQuery.Create(nil);
+  qMarca.Connection := DataModule1.Conexao;
+  qMarca.Connection.Connected := True;
+  qMarca.Close;
+
   sqlBase :=           'SELECT e.ID, e.NOME, e.ESTOQUE, e.VALOR, e.COMISSAO, e.NOTA_FISCAL, e.id_marca, m.NOME AS marca FROM ESTOQUE e ';
   sqlbase := sqlBase + 'INNER JOIN marca m ON m.id = e.id_marca                                                                        ';
 
