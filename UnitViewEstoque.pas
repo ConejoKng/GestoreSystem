@@ -22,7 +22,6 @@ type
     Label3: TLabel;
     txtBuscaEstoque: TEdit;
     label7: TLabel;
-    txtBuscaMarca: TEdit;
     label6: TLabel;
     txtBuscaValor: TEdit;
     label5: TLabel;
@@ -53,8 +52,10 @@ type
     tdEstoqueFT: TFDQuery;
     txtEstoque: TEdit;
     bntLimparSelecao: TButton;
-    comboMarca: TComboBox;
     bntCacelarEdit: TButton;
+    bntSalvar: TButton;
+    comboMarca: TComboBox;
+    comboConsultaMarca: TComboBox;
     procedure SpeedButton1Click(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure bntBuscarClick(Sender: TObject);
@@ -63,6 +64,12 @@ type
     procedure bntLimparSelecaoClick(Sender: TObject);
     procedure BntEditarClick(Sender: TObject);
     procedure bntCacelarEditClick(Sender: TObject);
+    procedure txtNomeChange(Sender: TObject);
+    procedure comboMarcaChange(Sender: TObject);
+    procedure txtValorChange(Sender: TObject);
+    procedure txtNfChange(Sender: TObject);
+    procedure txtEstoqueChange(Sender: TObject);
+    procedure bntSalvarClick(Sender: TObject);
   private
     { Private declarations }
   public
@@ -73,12 +80,16 @@ var
   Form3: TForm3;
   sqlBase: string;
   fotoStream: TStream;
+
   nomeOld: string;
   marcaOld: string;
   valorOld: Double;
   nfOld: string;
+  estoqueOld: Integer;
+
   qMarca: TFDQuery;
   primeira_marca: string;
+  editClick: Boolean;
 implementation
 
 {$R *.dfm}
@@ -87,20 +98,48 @@ uses DM;
 
 procedure TForm3.bntCacelarEditClick(Sender: TObject);
 begin
-  // nao sumir ao salvar
+  editClick := False;
+  BntEditar.Visible := True;
+  bntSalvar.Visible := False;
+  bntSalvar.Enabled := True;
+  comboMarca.Items.Clear;
+  txtNome.ReadOnly := True;
+  txtNf.ReadOnly := True;
+  txtValor.ReadOnly := True;
+  txtEstoque.ReadOnly := False;
+
+  txtNome.Text := nomeOld;
+  txtValor.Text := FloatToStr(valorOld);
+  txtNf.Text := nfOld;
+  txtEstoque.Text := IntToStr(estoqueOld);
+
+  comboMarca.Items.Clear;
+  comboMarca.Items.Add(marcaOld);
+  comboMarca.ItemIndex := 0;
 end;
 
 procedure TForm3.BntEditarClick(Sender: TObject);
 begin
+  editClick := True;
+  bntSalvar.Visible := True;
   bntCacelarEdit.Visible := True;
   bntLimparSelecao.Visible := False;
+  BntEditar.Visible := False;
+
   nomeOld := txtNome.Text;
   valorOld := StrToFloat(txtValor.Text);
+  nfOld := txtNf.Text;
+  estoqueOld := StrToInt(txtEstoque.Text);
+
   primeira_marca := comboMarca.Items[0];
   comboMarca.Items.Clear;
   comboMarca.Items.Add(primeira_marca);
+
   txtNome.ReadOnly := False;
   txtValor.ReadOnly := False;
+  txtNf.ReadOnly := False;
+  txtEstoque.ReadOnly := False;
+  marcaOld := primeira_marca;
 
   try
     qMarca.Close;
@@ -126,7 +165,7 @@ begin
   txtBuscaNome.Text := '';
   txtBuscaID.Text := '';
   txtBuscaEstoque.Text := '';
-  txtBuscaMarca.Text := '';
+  comboConsultaMarca.ItemIndex := -1;
   txtBuscaValor.Text := '';
   txtBuscaNf.Text := '';
   contadorEstoque.Caption := '';
@@ -145,10 +184,91 @@ begin
   txtId.Text := '';
   txtEstoque.Text := '';
   txtValor.Text := '';
+  comboMarca.ItemIndex := -1;
+  comboMarca.Items.Clear;
   txtNf.Text := '';
   foto.Picture.Assign(nil);
   bntLimparSelecao.Visible := False;
   BntEditar.Visible := False;
+end;
+
+procedure TForm3.bntSalvarClick(Sender: TObject);
+var
+  marcaNew: String;
+  qSalvar: TFDQuery;
+begin
+  qSalvar := TFDQuery.Create(nil);
+  qSalvar.Connection := DataModule1.Conexao;
+  qSalvar.Connection.Connected := True;
+  qSalvar.Close;
+
+  qSalvar.SQL.Add('UPDATE ESTOQUE SET ');
+
+  if txtNome.Text <> nomeOld then
+  begin
+    qSalvar.SQL.Add('NOME = :NOME ');
+    qSalvar.ParamByName('NOME').AsString := txtNome.Text;
+  end;
+
+  if txtValor.Text <> FloatToStr(valorOld) then
+  begin
+    qSalvar.SQL.Add('VALOR = :VALOR ');
+    qSalvar.ParamByName('VALOR').AsInteger := StrToInt(txtValor.Text);
+  end;
+
+  if txtNf.Text <> nfOld then
+  begin
+    qSalvar.SQL.Add('NOTA_FISCAL = :NF ');
+    qSalvar.ParamByName('NF').AsString := txtNf.Text;
+  end;
+
+  if txtEstoque.Text <> IntToStr(estoqueOld) then
+  begin
+    qSalvar.SQL.Add('ESTOQUE = :ESTOQUE ');
+    qSalvar.ParamByName('ESTOQUE').AsInteger := StrToInt(txtEstoque.Text)
+  end;
+
+  if comboMarca.Text <> marcaOld then
+  begin
+    qMarca.Close;
+    qMarca.SQL.Clear;
+    qMarca.SQL.Add('SELECT ID FROM MARCA WHERE NOME = :NOME');
+    qMarca.ParamByName('NOME').AsString := comboMarca.Text;
+    qMarca.Open;
+
+    marcaNew := comboMarca.Text;
+
+    qSalvar.SQL.Add('ID_MARCA = :ID_MARCA ');
+    qSalvar.ParamByName('ID_MARCA').AsInteger := qMarca.FieldByName('ID').AsInteger;
+  end;
+
+  qSalvar.SQL.Add('WHERE ID = :ID');
+  qSalvar.ParamByName('ID').AsInteger := tdEstoque.FieldByName('ID').AsInteger;
+
+  try
+    try
+      qSalvar.ExecSQL;
+    finally
+      qSalvar.Close;
+      qSalvar.Free;
+      bntSalvar.Enabled := False;
+      bntSalvar.Visible := False;
+      BntEditar.Visible := True;
+      editClick := False;
+      bntCacelarEdit.Visible := False;
+      txtNome.ReadOnly := True;
+      txtValor.ReadOnly := True;
+      comboMarca.Items.Clear;
+      comboMarca.Items.Add(marcaNew);
+      comboMarca.ItemIndex := 0;
+      txtEstoque.ReadOnly := True;
+      txtNf.ReadOnly := True;
+      tdEstoque.Refresh;
+    end;
+  except
+  on E: Exception do
+    ShowMessage('error: ' + E.Message)
+  end;
 end;
 
 procedure TForm3.DBGrid1CellClick(Column: TColumn);
@@ -198,10 +318,20 @@ end;
 
 procedure TForm3.FormCreate(Sender: TObject);
 begin
+  editClick := False;
+
   qMarca := TFDQuery.Create(nil);
   qMarca.Connection := DataModule1.Conexao;
   qMarca.Connection.Connected := True;
   qMarca.Close;
+  qMarca.SQL.Clear;
+  qMarca.SQL.Add('SELECT NOME FROM MARCA');
+  qMarca.Open;
+  while not qMarca.Eof do
+  begin
+    comboConsultaMarca.Items.Add(qMarca.FieldByName('NOME').AsString);
+    qMarca.Next;
+  end;
 
   sqlBase :=           'SELECT e.ID, e.NOME, e.ESTOQUE, e.VALOR, e.COMISSAO, e.NOTA_FISCAL, e.id_marca, m.NOME AS marca FROM ESTOQUE e ';
   sqlbase := sqlBase + 'INNER JOIN marca m ON m.id = e.id_marca                                                                        ';
@@ -214,6 +344,7 @@ begin
   contadorEstoque.Caption := IntToStr(tdEstoque.RecordCount);
 
   comboMarca.ItemIndex := 0;
+  comboConsultaMarca.ItemIndex := -1;
 end;
 
 procedure TForm3.bntBuscarClick(Sender: TObject);
@@ -257,7 +388,7 @@ begin
     end;
   end;
 
-  if txtBuscaMarca.Text <> '' then
+  if comboConsultaMarca.Text <> '' then
   begin
     if not where_adicionado then
     begin
@@ -302,7 +433,7 @@ begin
     if txtBuscaNome.Text <> '' then tdEstoque.ParamByName('NOME').AsString :=  '%' + txtBuscaNome.Text + '%';
     if txtBuscaID.Text <> '' then tdEstoque.ParamByName('ID').AsInteger := StrToInt(txtBuscaID.Text);
     if txtBuscaEstoque.Text <> '' then tdEstoque.ParamByName('ESTOQUE').AsFloat := StrToFloat(txtBuscaEstoque.Text);
-    if txtBuscaMarca.Text <> '' then tdEstoque.ParamByName('NOMEM').AsString := '%' + txtBuscaMarca.Text + '%';
+    if comboConsultaMarca.Text <> '' then tdEstoque.ParamByName('NOMEM').AsString := '%' + comboConsultaMarca.Text + '%';
     if txtBuscaValor.Text <> '' then tdEstoque.ParamByName('VALOR').AsFloat := StrToFloat(txtBuscaValor.Text);
     if txtBuscaNf.Text <> '' then tdEstoque.ParamByName('NF').AsString := txtBuscaNf.Text;
     tdEstoque.Open;
@@ -319,6 +450,36 @@ end;
 procedure TForm3.SpeedButton1Click(Sender: TObject);
 begin
   Close;
+end;
+
+procedure TForm3.txtEstoqueChange(Sender: TObject);
+begin
+  if editClick then
+    bntSalvar.Enabled := True;
+end;
+
+procedure TForm3.txtNfChange(Sender: TObject);
+begin
+  if editClick then
+    bntSalvar.Visible := True;
+end;
+
+procedure TForm3.txtNomeChange(Sender: TObject);
+begin
+  if editClick then
+    bntSalvar.Enabled := True;
+end;
+
+procedure TForm3.txtValorChange(Sender: TObject);
+begin
+  if editClick then
+    bntSalvar.Enabled := True;
+end;
+
+procedure TForm3.comboMarcaChange(Sender: TObject);
+begin
+  if editClick then
+    bntSalvar.Enabled := True;
 end;
 
 end.

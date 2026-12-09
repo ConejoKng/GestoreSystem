@@ -392,24 +392,23 @@ object Form3: TForm3
       Height = 23
       TabOrder = 2
     end
-    object txtBuscaMarca: TEdit
-      Left = 338
-      Top = 23
-      Width = 223
-      Height = 23
-      CharCase = ecUpperCase
-      TabOrder = 3
-    end
     object txtBuscaValor: TEdit
       Left = 338
       Top = 55
       Width = 223
       Height = 23
-      TabOrder = 4
+      TabOrder = 3
     end
     object txtBuscaNf: TEdit
       Left = 338
       Top = 84
+      Width = 223
+      Height = 23
+      TabOrder = 4
+    end
+    object comboConsultaMarca: TComboBox
+      Left = 338
+      Top = 26
       Width = 223
       Height = 23
       TabOrder = 5
@@ -591,6 +590,7 @@ object Form3: TForm3
       CharCase = ecUpperCase
       ReadOnly = True
       TabOrder = 1
+      OnChange = txtNomeChange
     end
     object txtValor: TEdit
       Left = 62
@@ -598,8 +598,10 @@ object Form3: TForm3
       Width = 243
       Height = 23
       CharCase = ecUpperCase
+      NumbersOnly = True
       ReadOnly = True
       TabOrder = 2
+      OnChange = txtValorChange
     end
     object txtNf: TEdit
       Left = 62
@@ -609,9 +611,10 @@ object Form3: TForm3
       CharCase = ecUpperCase
       ReadOnly = True
       TabOrder = 3
+      OnChange = txtNfChange
     end
     object BntEditar: TButton
-      Left = 230
+      Left = 232
       Top = 425
       Width = 75
       Height = 25
@@ -626,8 +629,10 @@ object Form3: TForm3
       Width = 83
       Height = 23
       CharCase = ecUpperCase
+      NumbersOnly = True
       ReadOnly = True
       TabOrder = 5
+      OnChange = txtEstoqueChange
     end
     object bntLimparSelecao: TButton
       Left = 64
@@ -639,22 +644,34 @@ object Form3: TForm3
       Visible = False
       OnClick = bntLimparSelecaoClick
     end
-    object comboMarca: TComboBox
-      Left = 62
-      Top = 81
-      Width = 243
-      Height = 23
-      TabOrder = 7
-    end
     object bntCacelarEdit: TButton
       Left = 64
       Top = 425
       Width = 75
       Height = 25
       Caption = 'Cancelar'
-      TabOrder = 8
+      TabOrder = 7
       Visible = False
       OnClick = bntCacelarEditClick
+    end
+    object bntSalvar: TButton
+      Left = 232
+      Top = 425
+      Width = 75
+      Height = 25
+      Caption = 'Salvar'
+      Enabled = False
+      TabOrder = 8
+      Visible = False
+      OnClick = bntSalvarClick
+    end
+    object comboMarca: TComboBox
+      Left = 62
+      Top = 81
+      Width = 243
+      Height = 23
+      TabOrder = 9
+      OnChange = comboMarcaChange
     end
   end
   object tdEstoque: TFDQuery
