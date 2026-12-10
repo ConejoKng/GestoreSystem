@@ -213,7 +213,7 @@ begin
   if txtValor.Text <> FloatToStr(valorOld) then
   begin
     qSalvar.SQL.Add('VALOR = :VALOR ');
-    qSalvar.ParamByName('VALOR').AsInteger := StrToInt(txtValor.Text);
+    qSalvar.ParamByName('VALOR').AsFloat := StrToFloat(txtValor.Text);
   end;
 
   if txtNf.Text <> nfOld then
@@ -236,11 +236,11 @@ begin
     qMarca.ParamByName('NOME').AsString := comboMarca.Text;
     qMarca.Open;
 
-    marcaNew := comboMarca.Text;
-
     qSalvar.SQL.Add('ID_MARCA = :ID_MARCA ');
     qSalvar.ParamByName('ID_MARCA').AsInteger := qMarca.FieldByName('ID').AsInteger;
   end;
+
+  marcaNew := comboMarca.Text;
 
   qSalvar.SQL.Add('WHERE ID = :ID');
   qSalvar.ParamByName('ID').AsInteger := tdEstoque.FieldByName('ID').AsInteger;
@@ -261,6 +261,7 @@ begin
       comboMarca.Items.Clear;
       comboMarca.Items.Add(marcaNew);
       comboMarca.ItemIndex := 0;
+      bntLimparSelecao.Visible := True;
       txtEstoque.ReadOnly := True;
       txtNf.ReadOnly := True;
       tdEstoque.Refresh;
@@ -332,6 +333,8 @@ begin
     comboConsultaMarca.Items.Add(qMarca.FieldByName('NOME').AsString);
     qMarca.Next;
   end;
+  qMarca.SQL.Clear;
+  qMarca.Close;
 
   sqlBase :=           'SELECT e.ID, e.NOME, e.ESTOQUE, e.VALOR, e.COMISSAO, e.NOTA_FISCAL, e.id_marca, m.NOME AS marca FROM ESTOQUE e ';
   sqlbase := sqlBase + 'INNER JOIN marca m ON m.id = e.id_marca                                                                        ';

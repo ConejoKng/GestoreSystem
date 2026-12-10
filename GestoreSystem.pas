@@ -22,10 +22,12 @@ type
     Estoque1: TMenuItem;
     Registrarmarca1: TMenuItem;
     Marca1: TMenuItem;
-    rocardeusurio2: TMenuItem;
+    bntFornecedores: TMenuItem;
+    rocardeusurio1: TMenuItem;
     procedure SpeedButton3Click(Sender: TObject);
     procedure Sair1Click(Sender: TObject);
     procedure EstoqueFormClick(Sender: TObject);
+    procedure bntFornecedoresClick(Sender: TObject);
   private
     { Private declarations }
   public
@@ -39,9 +41,23 @@ implementation
 
 {$R *.dfm}
 
-uses UnitViewEstoque;
+uses UnitViewEstoque, UnitViewMarca;
 
 // Visualizar Estoque
+procedure TForm2.bntFornecedoresClick(Sender: TObject);
+begin
+  if not Assigned(Form1) then
+  begin
+    Application.CreateForm(TForm1, Form1);
+  end;
+
+  try
+    Form1.ShowModal;
+  finally
+    FreeAndNil(Form1);
+  end;
+end;
+
 procedure TForm2.EstoqueFormClick(Sender: TObject);
 begin
   if not Assigned(Form3) then

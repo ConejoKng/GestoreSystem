@@ -438,6 +438,7 @@ object Form3: TForm3
     Width = 585
     Height = 268
     DataSource = dsEstoque
+    Options = [dgEditing, dgTitles, dgIndicator, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit, dgTitleClick, dgTitleHotTrack]
     ReadOnly = True
     TabOrder = 4
     TitleFont.Charset = DEFAULT_CHARSET
